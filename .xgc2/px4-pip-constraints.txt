@@ -1,0 +1,2 @@
+# lxml has cp38 manylinux2014 wheels on amd64 and arm64 at this version.
+lxml==5.4.0

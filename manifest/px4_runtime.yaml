@@ -1,0 +1,24 @@
+package_name: ros-noetic-xgc-gazebo-sim-px4-1-14
+debian_version: 1.14.4-25
+px4_repo: https://github.com/PX4/PX4-Autopilot.git
+px4_tag: v1.14.4
+px4_commit: 1555f2bd2229544c43966ab5f94879c41d8e1e01
+gazebo_commit: 2e3ed9bfb04d8865e59380afa575dd37b0d6c8e0
+micro_cdr_commit: 1c712a08cf5571af0435bf1d881075e813c09513
+ros_distro: noetic
+ubuntu_codename: focal
+architectures:
+- amd64
+- arm64
+runtime_ros_package: px4_sitl_1_14
+gazebo_ros_package: gazebo_sim_px4_1_14
+install_prefix: /opt/ros/noetic/share/px4_sitl_1_14/runtime
+gazebo_runtime_prefix: /opt/ros/noetic/share/gazebo_sim_px4_1_14
+gazebo_plugin_prefix: /opt/ros/noetic/lib/gazebo_sim_px4_1_14
+build_target: px4_sitl_default
+px4_cmake_build_type: RelWithDebInfo
+optimization_level: O3
+gazebo_build_target: sitl_gazebo-classic
+docker_image: ghcr.io/xgc-team/xgc2-images/xgc2-build-focal-full-noetic:1.0.11@sha256:6b1d4d63de788034a79c7e5531f93a48e25aaf0e62a8f839d7adcc37d438c99c
+optical_flow_commit: 28ef45c1fcb532b2bfd54c16b059c6a545143b2f
+klt_feature_tracker_commit: 9b5b567ae77f93d1ef4d36151529ba2506a46e7a
