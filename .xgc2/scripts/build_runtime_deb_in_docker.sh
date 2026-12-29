@@ -44,6 +44,11 @@ done
 
 require_sitl_notices "${REPO_ROOT}" "$(require_manifest_value px4_commit)" "$(require_manifest_value gazebo_commit)"
 mkdir -p "${WORK_DIR}" "${OUTPUT_DIR}"
+[[ ! -L "$WORK_DIR" && ! -L "$OUTPUT_DIR" ]] || { echo "Use real build directories" >&2; exit 1; }
+existing_work="$(find "$WORK_DIR" -mindepth 1 -print -quit)"
+existing_deb="$(find "$OUTPUT_DIR" -name "*.deb" -print -quit)"
+[[ -z "$existing_work" ]] || { echo "Use an empty build directory" >&2; exit 1; }
+[[ -z "$existing_deb" ]] || { echo "Remove existing packages from the output directory" >&2; exit 1; }
 
 if [[ "${PULL_IMAGE}" == "true" ]]; then
   docker pull "${DOCKER_IMAGE}"
@@ -75,59 +80,68 @@ docker run --rm \
       gcc \
       genromfs \
       git \
-      gnupg \
+      gstreamer1.0-plugins-bad \
+      gstreamer1.0-plugins-good \
+      gstreamer1.0-plugins-ugly \
       libeigen3-dev \
       libgazebo11-dev \
+      libgstreamer-plugins-base1.0-dev \
+      libgstreamer1.0-dev \
       libopencv-dev \
       libprotobuf-dev \
       libssl-dev \
-      libxslt1-dev \
       libxml2-dev \
       libxml2-utils \
-      lsb-release \
       make \
       ninja-build \
+      pkg-config \
       protobuf-compiler \
       python3 \
       python3-dev \
       python3-empy \
+      python3-future \
       python3-jinja2 \
+      python3-jsonschema \
+      python3-lxml \
       python3-numpy \
       python3-packaging \
-      python3-pip \
       python3-setuptools \
       python3-toml \
-      python3-wheel \
       python3-yaml \
       rsync \
       ros-noetic-gazebo-ros \
+      ros-noetic-genmsg \
       ros-noetic-mavlink \
       ros-noetic-mavros \
       ros-noetic-mavros-extras \
       ros-noetic-rospack \
-      sudo \
       unzip \
-      wget \
       zip
 
     cd /workspace/px4_sitl
+    # Use Focal and Noetic packages for SITL. No firmware or workstation setup.
+    set +u
+    source /opt/ros/noetic/setup.bash
+    set -u
+    pkg-config --exists gstreamer-1.0 gstreamer-base-1.0 gstreamer-app-1.0
+    python3 -c "import em, genmsg.msgs, genmsg.template_tools, jinja2, numpy, packaging, toml, yaml
+from lxml import etree
+print(etree.LXML_VERSION)"
+    # Focal lacks Kconfiglib. Import the reviewed pure Python wheel directly.
+    kconfig="/tmp/kconfiglib-14.1.0-py2.py3-none-any.whl"
+    curl --fail --silent --show-error --proto "=https" --retry 3 --max-time 120 \
+      --output "$kconfig" "https://files.pythonhosted.org/packages/8a/f1/d98a89231e779b079b977590efcc31249d959c8f1d4b5858cad69695ff9c/kconfiglib-14.1.0-py2.py3-none-any.whl"
+    echo "edcd35a20e7e138a9a9e96149027f805f785e818d2eae400b6fa8b0c8845114a  $kconfig" | sha256sum --check --strict -
+    export PYTHONPATH="$kconfig${PYTHONPATH:+:$PYTHONPATH}"
+    python3 -c "import defconfig, genconfig, kconfiglib, menuconfig, os, sys
+from future import standard_library
+from future.utils import iteritems
+from jsonschema import validate
+if kconfiglib.VERSION != (14, 1, 0) or not kconfiglib.__file__.startswith(sys.argv[1] + os.sep):
+    raise SystemExit(1)" "$kconfig"
+
+    test ! -e /workspace/work/PX4-Autopilot || { echo "Use an empty build directory" >&2; exit 1; }
     PX4_DIR="$(.xgc2/scripts/fetch_px4.sh --work-dir /workspace/work)"
-
-    # Use cp38 wheels for lxml on both Focal architectures.
-    constraints=/workspace/px4_sitl/.xgc2/px4-pip-constraints.txt
-    if [[ -x "${PX4_DIR}/Tools/setup/ubuntu.sh" ]]; then
-      PIP_CONSTRAINT="${constraints}" PIP_ONLY_BINARY=lxml \
-        bash "${PX4_DIR}/Tools/setup/ubuntu.sh" --no-nuttx
-    fi
-
-    # PX4 1.12 can continue after a failed pip install. Fail before invoking make.
-    lxml_version="$(python3 -c "from lxml import etree; import genmsg; print(etree.__version__)")"
-    if ! grep -Fxq "lxml==${lxml_version}" "${constraints}"; then
-      echo "PX4 setup installed an unexpected lxml version: ${lxml_version}" >&2
-      exit 1
-    fi
-    echo "PX4 Python build inputs: lxml ${lxml_version}; genmsg import OK"
-
     .xgc2/scripts/build_px4_runtime.sh --px4-dir "${PX4_DIR}"
     .xgc2/scripts/extract_px4_runtime.sh --px4-dir "${PX4_DIR}" --output-dir /workspace/work/runtime-stage
     .xgc2/scripts/extract_gazebo_classic_runtime.sh --px4-dir "${PX4_DIR}" --output-dir /workspace/work/gazebo-stage
@@ -138,11 +152,18 @@ docker run --rm \
       --output-dir /workspace/out
 
     if [[ "${INSTALL_CHECK}" == "true" ]]; then
-      apt-get install -y /workspace/out/*.deb
       source .xgc2/scripts/lib/manifest.sh
       source .xgc2/scripts/lib/copyright.sh
       GAZEBO_DEB_PACKAGE="$(require_manifest_value package_name)"
       RUNTIME_DEB_PACKAGE="${GAZEBO_DEB_PACKAGE/-xgc-gazebo-sim-px4-/-xgc-px4-sitl-}"
+      version="$(require_manifest_value debian_version)"
+      arch="$(dpkg --print-architecture)"
+      runtime="/workspace/out/${RUNTIME_DEB_PACKAGE}_${version}_${arch}.deb"
+      gazebo="/workspace/out/${GAZEBO_DEB_PACKAGE}_${version}_${arch}.deb"
+      [[ -f "$runtime" && ! -L "$runtime" ]]
+      [[ -f "$gazebo" && ! -L "$gazebo" ]]
+      dpkg -i "$runtime" "$gazebo"
+      apt-get check
       check_installed_sitl_notices "$PWD" / "${RUNTIME_DEB_PACKAGE}" "${GAZEBO_DEB_PACKAGE}"
       INSTALL_PREFIX="$(manifest_value install_prefix)"
       GAZEBO_RUNTIME_PREFIX="$(manifest_value gazebo_runtime_prefix)"
