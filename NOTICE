@@ -1,0 +1,12 @@
+PX4 SITL for ROS Noetic
+
+The ROS wrapper, its runtime scripts and existing packaging code retain
+their BSD 3-Clause license. See LICENSE.
+
+New XGroundControl release checks, notice verification code and workflows
+are covered by LicenseRef-XGC-NonCommercial-1.0.
+See LICENSES/LicenseRef-XGC-NonCommercial-1.0.txt.
+
+PX4, Gazebo Classic, their plugins, generated data and model assets retain
+their upstream terms. See manifest/copyright and manifest/optical-flow-notices.txt.
+Each Debian package includes its component notices in /usr/share/doc.
