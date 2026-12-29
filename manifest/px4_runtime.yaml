@@ -1,5 +1,5 @@
 package_name: ros-noetic-xgc-gazebo-sim-px4-1-12
-debian_version: 1.12.3-30
+debian_version: 1.12.3-31
 px4_repo: https://github.com/PX4/PX4-Autopilot.git
 px4_tag: v1.12.3
 px4_commit: 2e8918da66af37922ededee1cc2d2efffec4cfb2

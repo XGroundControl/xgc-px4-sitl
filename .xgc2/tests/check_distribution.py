@@ -46,3 +46,14 @@ assert len(ports) == 2
 assert "fcu_url:=udp://:" + ports[0] + "@localhost:" + ports[1] in smoke
 assert "accept connection" in smoke
 assert "python3 - " + " ".join(ports) + " <<'PY_PORTS'" in smoke
+
+# Verify XGC-owned package maintainer contacts without altering upstream notices.
+root_maintainers = ET.parse("package.xml").getroot().findall("maintainer")
+assert [(m.get("email"), (m.text or "").strip()) for m in root_maintainers] == [
+    ("apt@xgroundcontrol.com", "XGroundControl Maintainers")
+]
+build_deb_text = Path(".xgc2/scripts/build_deb.sh").read_text(encoding="utf-8")
+deb_maintainers = re.findall(r"^[ \t]*Maintainer:[ \t]*(.*)$", build_deb_text, re.M)
+assert deb_maintainers == ["XGroundControl Maintainers <apt@xgroundcontrol.com>"]
+inline_maintainers = re.findall(r'<maintainer email="([^"]+)">([^<]+)</maintainer>', build_deb_text)
+assert inline_maintainers == [("apt@xgroundcontrol.com", "XGroundControl Maintainers")] * 2

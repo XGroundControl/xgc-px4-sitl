@@ -156,7 +156,7 @@ Architecture: ${architecture}
 Conflicts: ${package_name/-xgc-/-xgc2-}
 Replaces: ${package_name/-xgc-/-xgc2-}
 Installed-Size: ${installed_size}
-Maintainer: XGC2 <apt@xgroundcontrol.com>
+Maintainer: XGroundControl Maintainers <apt@xgroundcontrol.com>
 Depends: ${depends}
 Description: ${description}
  ${details}
@@ -220,7 +220,7 @@ cat > "${runtime_share}/package.xml" <<EOF_XML
   <name>${RUNTIME_ROS_PACKAGE}</name>
   <version>${UPSTREAM_VERSION}</version>
   <description>PX4 v${PX4_LINE} SITL runtime wrapper for ROS Noetic.</description>
-  <maintainer email="apt@xgroundcontrol.com">XGC2</maintainer>
+  <maintainer email="apt@xgroundcontrol.com">XGroundControl Maintainers</maintainer>
   <license>BSD-3-Clause</license>
   <exec_depend>bash</exec_depend>
 </package>
@@ -278,7 +278,7 @@ cat > "${gazebo_share}/package.xml" <<EOF_XML
   <name>${GAZEBO_ROS_PACKAGE}</name>
   <version>${UPSTREAM_VERSION}</version>
   <description>PX4 v${PX4_LINE} Gazebo Classic models, worlds, and plugins for ROS Noetic.</description>
-  <maintainer email="apt@xgroundcontrol.com">XGC2</maintainer>
+  <maintainer email="apt@xgroundcontrol.com">XGroundControl Maintainers</maintainer>
   <license>BSD</license>
   <exec_depend>${RUNTIME_ROS_PACKAGE}</exec_depend>
   <exec_depend>gazebo_msgs</exec_depend>

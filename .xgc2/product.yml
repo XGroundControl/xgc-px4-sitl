@@ -1,6 +1,6 @@
 apt:
   depends:
-  - ros-noetic-xgc-px4-sitl-1-12 (= 1.12.3-30)
+  - ros-noetic-xgc-px4-sitl-1-12 (= 1.12.3-31)
   - gazebo11
   - libopencv-calib3d4.2
   - libopencv-core4.2
@@ -26,7 +26,7 @@ ownership:
   - /opt/ros/noetic/lib/gazebo_sim_px4_1_12
 release:
   apt_versions:
-    focal: 1.12.3-30
+    focal: 1.12.3-31
   ref: v1.12-noetic
   repository: XGroundControl/xgc-px4-sitl
   workflow: release.yml
@@ -49,4 +49,4 @@ usage:
   smoke_test: 'roslaunch --files gazebo_sim_px4_1_12 iris.launch
 
     '
-version: 1.12.3-30
+version: 1.12.3-31
