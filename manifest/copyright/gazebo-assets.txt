@@ -1,0 +1,84 @@
+Gazebo-Commit: 822050a7ab6fd87972e59f16312f451bce217a56
+
+Gazebo Classic model credits
+
+Models retain their own notices and author metadata. Apache License 2.0
+terms are reproduced above. Sources below identify matching files and
+model families. A common file may also appear in another project.
+
+Boat and ocean
+WAM-V by Brian Bingham and Carlos Aguero, Apache 2.0. The boat model
+adapts the VRX implementation to PX4. Ocean textures retain the separate
+attribution and redistribution terms reproduced above.
+https://github.com/osrf/vrx/tree/24aefe8a99caf8a72cc9f3cb8eff71a3553eccd2
+
+Parachute
+Parachute model by Aurelien Roy. The vehicle plugin and model use
+Apache 2.0. The PX4 model retains the parachute mesh and SDF.
+https://github.com/AurelienRoy/ardupilot_sitl_gazebo_plugin/tree/75430fbc77967cd0a2e3c429a76b5787a9bff2d1
+
+Techpod
+Techpod by Pavel Vechersky, adapted for Gazebo SDF. The RotorS package
+lists Fadri Furrer, Michael Burri, Mina Kamel, Janosch Nikolic and Markus
+Achtelik. See the model-specific Apache 2.0 declaration above.
+https://github.com/ethz-asl/rotors_simulator/tree/75cf4f82e8f1e140924f89912bede8b863b117e0
+
+RealSense R200
+Intel model by Guilherme Campos Camargo, Apache 2.0. The depth camera
+models also reference this mesh.
+https://github.com/intel/gazebo-realsense/tree/f007e92144a5b20711e7ff5041bab8b2e294ac7f
+
+Gazebo model database
+https://github.com/osrf/gazebo_models/tree/8163eb4b5e7e21985c6591d1c0bfb56468c0093f
+
+These Gazebo Classic files match the listed upstream files byte for byte.
+The path on the left is relative to the Gazebo package share directory.
+Models can use these files under a different name or in a new assembly.
+
+  models/asphalt_plane/materials/scripts/asphalt.material <- asphalt_plane/materials/scripts/asphalt.material
+  models/asphalt_plane/materials/textures/tarmac.png <- asphalt_plane/materials/textures/tarmac.png
+  models/asphalt_plane/model-1_4.sdf <- asphalt_plane/model-1_4.sdf
+  models/asphalt_plane/model.config <- asphalt_plane/model.config
+  models/depth_camera/meshes/hokuyo.dae <- hokuyo/meshes/hokuyo.dae
+  models/depth_camera/meshes/hokuyo_convex.stl <- hokuyo/meshes/hokuyo_convex.stl
+  models/plane/meshes/elevators.dae <- cessna/meshes/elevators.dae
+  models/plane/meshes/left_aileron.dae <- cessna/meshes/left_aileron.dae
+  models/plane/meshes/left_flap.dae <- cessna/meshes/left_flap.dae
+  models/plane/meshes/right_aileron.dae <- cessna/meshes/right_aileron.dae
+  models/plane/meshes/right_flap.dae <- cessna/meshes/right_flap.dae
+  models/plane/meshes/rudder.dae <- cessna/meshes/rudder.dae
+  models/polaris_ranger_ev/materials/scripts/polaris.material <- polaris_ranger_ev/materials/scripts/polaris.material
+  models/polaris_ranger_ev/materials/textures/FNR_switch_F.png <- polaris_ranger_ev/materials/textures/FNR_switch_F.png
+  models/polaris_ranger_ev/materials/textures/FNR_switch_R.png <- polaris_ranger_ev/materials/textures/FNR_switch_R.png
+  models/polaris_ranger_ev/materials/textures/Ranger_Diffuse.png <- polaris_ranger_ev/materials/textures/Ranger_Diffuse.png
+  models/polaris_ranger_ev/materials/textures/Ranger_Spec.png <- polaris_ranger_ev/materials/textures/Ranger_Spec.png
+  models/polaris_ranger_ev/meshes/polaris.dae <- polaris_ranger_ev/meshes/polaris.dae
+  models/polaris_ranger_ev/model-1_3.sdf <- polaris_ranger_ev/model-1_3.sdf
+  models/polaris_ranger_ev/model-1_4.sdf <- polaris_ranger_ev/model-1_4.sdf
+  models/polaris_ranger_ev/model.config <- polaris_ranger_ev/model.config
+  models/polaris_ranger_ev/model.sdf <- polaris_ranger_ev/model.sdf
+  models/rover/materials/scripts/polaris.material.txt <- polaris_ranger_xp900/materials/scripts/polaris.material
+  models/rover/materials/textures/RangerXP900_Diffuse.png <- polaris_ranger_xp900/materials/textures/RangerXP900_Diffuse.png
+  models/rover/materials/textures/RangerXP900_Specular.png <- polaris_ranger_xp900/materials/textures/RangerXP900_Specular.png
+  models/rover/meshes/polaris.dae <- polaris_ranger_xp900/meshes/polaris.dae
+  models/shelves_high2/materials/textures/__CorrogateShiny_.jpg <- cafe/materials/textures/__auto_10.jpg, cafe/materials/textures/__auto_2.jpg
+  models/shelves_high2_no_collision/materials/textures/__CorrogateShiny_.jpg <- cafe/materials/textures/__auto_10.jpg, cafe/materials/textures/__auto_2.jpg
+  models/stereo_camera/meshes/hokuyo.dae <- hokuyo/meshes/hokuyo.dae
+  models/stereo_camera/meshes/hokuyo_convex.stl <- hokuyo/meshes/hokuyo_convex.stl
+  models/uneven_ground/materials/textures/tarmac.png <- asphalt_plane/materials/textures/tarmac.png
+
+Software License Agreement (Creative Commons Attribution 3.0 Unported)
+
+Copyright 2012 Nathan Koenig
+
+Licensed under the Creative Commons Attribution 3.0 Unported License
+(the "License"); you may not use this file except in compliance with the
+License.  You may obtain a copy of the License at
+
+    http://creativecommons.org/licenses/by/3.0/
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.

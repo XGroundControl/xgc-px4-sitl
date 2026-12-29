@@ -1,0 +1,14 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-px4-sitl-112",
+  "provides": [
+    {
+      "id": "px4-sitl.iris-112",
+      "major": 1,
+      "definition": "launch/iris.launch",
+      "test": ".xgc2/scripts/check_installed_runtime.sh",
+      "artifact": "ros-noetic-xgc-gazebo-sim-px4-1-12"
+    }
+  ],
+  "consumes": []
+}

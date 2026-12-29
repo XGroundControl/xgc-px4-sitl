@@ -1,0 +1,229 @@
+diff --git a/include/gazebo_mavlink_interface.h b/include/gazebo_mavlink_interface.h
+index 6b0d60e..9569bac 100644
+--- a/include/gazebo_mavlink_interface.h
++++ b/include/gazebo_mavlink_interface.h
+@@ -189,6 +189,7 @@ private:
+   void handle_control(double _dt);
+   bool IsRunning();
+   void onSigInt();
++  void OnModelDeleteRequest(const boost::shared_ptr<const msgs::Request>& request);
+ 
+   /**
+    * @brief Set the MAV_SENSOR_ORIENTATION enum value based on the sensor orientation
+@@ -223,6 +224,10 @@ private:
+   int input_index_[n_out_max]{};
+   transport::PublisherPtr joint_control_pub_[n_out_max];
+ 
++  std::atomic<bool> deleting_{false};
++  std::string model_delete_name_;
++  std::string model_delete_scoped_name_;
++  transport::SubscriberPtr model_delete_sub_{nullptr};
+   transport::SubscriberPtr imu_sub_{nullptr};
+   transport::SubscriberPtr opticalFlow_sub_{nullptr};
+   transport::SubscriberPtr irlock_sub_{nullptr};
+diff --git a/include/mavlink_interface.h b/include/mavlink_interface.h
+index 9a0056d..dded501 100644
+--- a/include/mavlink_interface.h
++++ b/include/mavlink_interface.h
+@@ -226,7 +226,7 @@ private:
+         CONNECTION_FD,
+         N_FDS
+     };
+-    struct pollfd fds_[N_FDS];
++    struct pollfd fds_[N_FDS]{{-1, 0, 0}, {-1, 0, 0}};
+     bool use_tcp_{false};
+     bool close_conn_{false};
+ 
+@@ -236,7 +236,7 @@ private:
+     int mavlink_tcp_port_{kDefaultMavlinkTcpPort}; // MAVLink refers to the PX4 simulator interface here
+ 
+ 
+-    int simulator_socket_fd_{0};
++    int simulator_socket_fd_{-1};
+     int simulator_tcp_client_fd_{0};
+ 
+     int qgc_socket_fd_{0};
+diff --git a/src/gazebo_barometer_plugin.cpp b/src/gazebo_barometer_plugin.cpp
+index 6326f20..9a08f97 100644
+--- a/src/gazebo_barometer_plugin.cpp
++++ b/src/gazebo_barometer_plugin.cpp
+@@ -53,7 +53,7 @@ BarometerPlugin::BarometerPlugin() : ModelPlugin(),
+ 
+ BarometerPlugin::~BarometerPlugin()
+ {
+-  update_connection_->~Connection();
++  update_connection_.reset();
+ }
+ 
+ void BarometerPlugin::getSdfParams(sdf::ElementPtr sdf)
+diff --git a/src/gazebo_groundtruth_plugin.cpp b/src/gazebo_groundtruth_plugin.cpp
+index 441ebd9..ee96e33 100644
+--- a/src/gazebo_groundtruth_plugin.cpp
++++ b/src/gazebo_groundtruth_plugin.cpp
+@@ -49,9 +49,8 @@ GroundtruthPlugin::GroundtruthPlugin() : ModelPlugin()
+ 
+ GroundtruthPlugin::~GroundtruthPlugin()
+ {
+-  if (updateConnection_)
+-    updateConnection_->~Connection();
+-  world_->Reset();
++  // Removing one robot must not reset the shared world or its clock.
++  updateConnection_.reset();
+ }
+ 
+ void GroundtruthPlugin::Load(physics::ModelPtr _model, sdf::ElementPtr _sdf)
+diff --git a/src/gazebo_imu_plugin.cpp b/src/gazebo_imu_plugin.cpp
+index 17d6328..71b354a 100644
+--- a/src/gazebo_imu_plugin.cpp
++++ b/src/gazebo_imu_plugin.cpp
+@@ -36,7 +36,7 @@ GazeboImuPlugin::GazeboImuPlugin()
+ }
+ 
+ GazeboImuPlugin::~GazeboImuPlugin() {
+-  updateConnection_->~Connection();
++  updateConnection_.reset();
+ }
+ 
+ 
+diff --git a/src/gazebo_magnetometer_plugin.cpp b/src/gazebo_magnetometer_plugin.cpp
+index 907519f..94dd910 100644
+--- a/src/gazebo_magnetometer_plugin.cpp
++++ b/src/gazebo_magnetometer_plugin.cpp
+@@ -52,7 +52,7 @@ MagnetometerPlugin::MagnetometerPlugin() : ModelPlugin(),
+ 
+ MagnetometerPlugin::~MagnetometerPlugin()
+ {
+-  update_connection_->~Connection();
++  update_connection_.reset();
+ }
+ 
+ void MagnetometerPlugin::getSdfParams(sdf::ElementPtr sdf)
+diff --git a/src/gazebo_mavlink_interface.cpp b/src/gazebo_mavlink_interface.cpp
+index c51ec5c..d881430 100644
+--- a/src/gazebo_mavlink_interface.cpp
++++ b/src/gazebo_mavlink_interface.cpp
+@@ -29,9 +29,15 @@ GazeboMavlinkInterface::GazeboMavlinkInterface() : ModelPlugin(){
+ }
+ 
+ GazeboMavlinkInterface::~GazeboMavlinkInterface() {
+-  mavlink_interface_->close();
+-  sigIntConnection_->~Connection();
+-  updateConnection_->~Connection();
++  // Disconnect callbacks before their captured plugin state is destroyed.
++  updateConnection_.reset();
++  sigIntConnection_.reset();
++  if (node_handle_) {
++    node_handle_->Fini();
++  }
++  // Only final destruction releases the listening socket. TCP source-loss
++  // close() deliberately keeps the same model's listener for reconnect.
++  mavlink_interface_.reset();
+ }
+ 
+ template <class T>
+@@ -188,6 +194,8 @@ void GazeboMavlinkInterface::Load(physics::ModelPtr _model, sdf::ElementPtr _sdf
+ 
+   model_ = _model;
+   world_ = model_->GetWorld();
++  model_delete_name_ = model_->GetName();
++  model_delete_scoped_name_ = model_->GetScopedName();
+ 
+   namespace_.clear();
+   if (_sdf->HasElement("robotNamespace")) {
+@@ -202,6 +210,11 @@ void GazeboMavlinkInterface::Load(physics::ModelPtr _model, sdf::ElementPtr _sdf
+ 
+   node_handle_ = transport::NodePtr(new transport::Node());
+   node_handle_->Init(namespace_);
++  // Gazebo ROS DeleteModel publishes this request before deferred model
++  // removal. Do not replay a prior generation's latched deletion request.
++  model_delete_sub_ = node_handle_->Subscribe(
++      "/gazebo/" + world_->Name() + "/request",
++      &GazeboMavlinkInterface::OnModelDeleteRequest, this, false);
+ 
+   getSdfParam<std::string>(_sdf, "motorSpeedCommandPubTopic", motor_velocity_reference_pub_topic_,
+       motor_velocity_reference_pub_topic_);
+@@ -552,16 +565,35 @@ void GazeboMavlinkInterface::Load(physics::ModelPtr _model, sdf::ElementPtr _sdf
+   mavlink_interface_->Load();
+ }
+ 
++void GazeboMavlinkInterface::OnModelDeleteRequest(
++    const boost::shared_ptr<const msgs::Request>& request) {
++  if (request->request() != "entity_delete" ||
++      (request->data() != model_delete_name_ &&
++       request->data() != model_delete_scoped_name_)) {
++    return;
++  }
++  {
++    std::lock_guard<std::mutex> lock(last_imu_message_mutex_);
++    deleting_.store(true);
++  }
++  last_imu_message_cond_.notify_all();
++}
++
+ // This gets called by the world update start event.
+ void GazeboMavlinkInterface::OnUpdate(const common::UpdateInfo&  /*_info*/) {
+ 
+   std::unique_lock<std::mutex> lock(last_imu_message_mutex_);
+ 
+   if (previous_imu_seq_ > 0) {
+-    while (previous_imu_seq_ == last_imu_message_.seq() && IsRunning()) {
++    // Preserve normal lockstep waiting regardless of callback latency. Only
++    // deletion of this exact model cancels its wait for a final IMU sample.
++    while (previous_imu_seq_ == last_imu_message_.seq() && IsRunning() && !deleting_.load()) {
+       last_imu_message_cond_.wait_for(lock, std::chrono::milliseconds(10));
+     }
+   }
++  if (deleting_.load()) {
++    return; // Never publish an old-generation observation or motor command.
++  }
+ 
+   previous_imu_seq_ = last_imu_message_.seq();
+ 
+diff --git a/src/gazebo_motor_model.cpp b/src/gazebo_motor_model.cpp
+index e789bb0..b46b537 100644
+--- a/src/gazebo_motor_model.cpp
++++ b/src/gazebo_motor_model.cpp
+@@ -25,7 +25,7 @@
+ namespace gazebo {
+ 
+ GazeboMotorModel::~GazeboMotorModel() {
+-  updateConnection_->~Connection();
++  updateConnection_.reset();
+   use_pid_ = false;
+ }
+ 
+diff --git a/src/mavlink_interface.cpp b/src/mavlink_interface.cpp
+index 2d9df7a..084fdfb 100644
+--- a/src/mavlink_interface.cpp
++++ b/src/mavlink_interface.cpp
+@@ -7,6 +7,14 @@ MavlinkInterface::MavlinkInterface() :
+ 
+ MavlinkInterface::~MavlinkInterface() {
+   close();
++  // close() is also the TCP client-disconnect path and keeps LISTEN_FD.
++  // A deleted model must release it, or SO_REUSEPORT can route the next
++  // provider generation to this orphan listener instead of its new plugin.
++  if (!serial_enabled_ && use_tcp_ && simulator_socket_fd_ >= 0) {
++    ::close(simulator_socket_fd_);
++    simulator_socket_fd_ = -1;
++    fds_[LISTEN_FD] = {-1, 0, 0};
++  }
+ }
+ 
+ void MavlinkInterface::Load()
+@@ -157,6 +165,7 @@ void MavlinkInterface::Load()
+       }
+ 
+       memset(fds_, 0, sizeof(fds_));
++      fds_[CONNECTION_FD].fd = -1;
+       fds_[LISTEN_FD].fd = simulator_socket_fd_;
+       fds_[LISTEN_FD].events = POLLIN; // only listens for new connections on tcp
+ 
+@@ -185,6 +194,7 @@ void MavlinkInterface::Load()
+       }
+ 
+       memset(fds_, 0, sizeof(fds_));
++      fds_[LISTEN_FD].fd = -1;
+       fds_[CONNECTION_FD].fd = simulator_socket_fd_;
+       fds_[CONNECTION_FD].events = POLLIN | POLLOUT; // read/write
+     }

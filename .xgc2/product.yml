@@ -1,0 +1,52 @@
+apt:
+  depends:
+  - ros-noetic-xgc-px4-sitl-1-12 (= 1.12.3-30)
+  - gazebo11
+  - libopencv-calib3d4.2
+  - libopencv-core4.2
+  - libopencv-features2d4.2
+  - libopencv-imgproc4.2
+  - libopencv-video4.2
+  - ros-noetic-gazebo-ros
+  - ros-noetic-mavros
+  distribution: focal
+  install:
+  - ros-noetic-xgc-gazebo-sim-px4-1-12
+  packages:
+  - ros-noetic-xgc-px4-sitl-1-12
+  - ros-noetic-xgc-gazebo-sim-px4-1-12
+id: xgc-px4-sitl-112
+kind: ros1-apt
+name: PX4 SITL 1.12
+ownership:
+  paths:
+  - /opt/ros/noetic/share/px4_sitl_1_12
+  - /opt/ros/noetic/share/gazebo_sim_px4_1_12
+  - /opt/ros/noetic/lib/px4_sitl_1_12
+  - /opt/ros/noetic/lib/gazebo_sim_px4_1_12
+release:
+  apt_versions:
+    focal: 1.12.3-30
+  ref: v1.12-noetic
+  repository: XGroundControl/xgc-px4-sitl
+  workflow: release.yml
+ros:
+  distro: noetic
+  packages:
+  - px4_sitl_1_12
+  - gazebo_sim_px4_1_12
+schema: xgc2.product.v1
+summary: PX4 v1.12 SITL runtime and Gazebo Classic assets for ROS Noetic.
+usage:
+  install: 'sudo apt update
+
+    sudo apt install ros-noetic-xgc-gazebo-sim-px4-1-12
+
+    '
+  notes: 'Runtime entry scripts are installed from package scripts; packaging scripts stay under .xgc2/scripts.
+
+    '
+  smoke_test: 'roslaunch --files gazebo_sim_px4_1_12 iris.launch
+
+    '
+version: 1.12.3-30
