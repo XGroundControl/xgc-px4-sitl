@@ -22,23 +22,31 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - arch: amd64
-            runner: ubuntu-latest
-          - arch: arm64
+          - distribution: focal
+            arch: amd64
+            runner: ubuntu-24.04
+          - distribution: focal
+            arch: arm64
             runner: ubuntu-24.04-arm
+          - distribution: noble
+            arch: amd64
+            runner: ubuntu-24.04
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Check package inputs
-        run: python3 .xgc2/tests/check_distribution.py
+        run: |
+          python3 -IB .xgc2/tests/check_distribution.py
+          python3 -IB .xgc2/tests/test_release_contract.py
 
       - name: Build and install-check runtime packages in Docker
         run: |
           install -d "$GITHUB_WORKSPACE/.ci/build-manifests"
           .xgc2/scripts/build_runtime_deb_in_docker.sh \
-            --work-dir "$RUNNER_TEMP/px4-runtime-work-v1.14-noetic-${{ matrix.arch }}" \
+            --distribution "${{ matrix.distribution }}" --architecture "${{ matrix.arch }}" \
+            --work-dir "$RUNNER_TEMP/px4-runtime-work-v1.14-noetic-${{ matrix.distribution }}-${{ matrix.arch }}" \
             --output-dir "$GITHUB_WORKSPACE/debs"
 
       - name: Create trusted build manifest
@@ -47,7 +55,7 @@ jobs:
           python3 .xgc2/scripts/xgc2_artifact_manifest.py build \
             --deb-dir debs --output-dir .ci/build-manifests \
             --product xgc-px4-sitl-114 --product-version "$product_version" \
-            --distribution focal --architecture "${{ matrix.arch }}" \
+            --distribution "${{ matrix.distribution }}" --architecture "${{ matrix.arch }}" \
             --source-sha "$GITHUB_SHA" --ci-run-id "$GITHUB_RUN_ID" \
             --ci-workflow "$GITHUB_WORKFLOW" --ci-workflow-ref "$GITHUB_WORKFLOW_REF"
 
@@ -55,7 +63,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: github.event_name == 'push'
         with:
-          name: px4-sitl-runtime-debs-v1.14-noetic-${{ matrix.arch }}
+          name: xgc-px4-sitl-114-${{ matrix.distribution }}-${{ matrix.arch }}
           path: |
             debs/*.deb
             .ci/build-manifests/*.json
