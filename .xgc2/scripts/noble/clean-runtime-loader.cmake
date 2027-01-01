@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# The verified Focal runtime embeds its original build tree in DT_RUNPATH.
+# The Noble payload uses only system libraries. Patch the staged copy after
+# authentication, before dpkg-shlibdeps. Future inputs need a fresh review.
+cmake_minimum_required(VERSION 3.16)
+if(NOT IS_ABSOLUTE "${PX4_EXECUTABLE}" OR IS_SYMLINK "${PX4_EXECUTABLE}" OR
+   NOT EXISTS "${PX4_EXECUTABLE}" OR IS_DIRECTORY "${PX4_EXECUTABLE}")
+  message(FATAL_ERROR "A regular staged PX4 executable is required")
+endif()
+file(SHA256 "${PX4_EXECUTABLE}" input_digest)
+if(NOT input_digest STREQUAL "655119ca03d0440189d9bfb795535f7f34c1039a94f1d6eaa3e805b1a09995fb")
+  message(FATAL_ERROR "Unexpected PX4 runtime, review the new Focal input")
+endif()
+function(inspect_loader prefix)
+  execute_process(COMMAND readelf --wide --dynamic "${PX4_EXECUTABLE}"
+                  OUTPUT_VARIABLE dynamic_entries RESULT_VARIABLE status)
+  if(NOT status EQUAL 0)
+    message(FATAL_ERROR "Cannot inspect the staged PX4 loader")
+  endif()
+  string(REGEX MATCHALL "\\(NEEDED\\)[^\n]+" needed "${dynamic_entries}")
+  string(REGEX MATCHALL "\\((RUNPATH|RPATH)\\)[^\n]+" search "${dynamic_entries}")
+  if(NOT needed)
+    message(FATAL_ERROR "Missing expected PX4 runtime dependencies")
+  endif()
+  set(${prefix}_needed "${needed}" PARENT_SCOPE)
+  set(${prefix}_search "${search}" PARENT_SCOPE)
+endfunction()
+set(ENV{LC_ALL} C)
+inspect_loader(before)
+list(LENGTH before_search tags)
+set(old_path "/workspace/work/PX4-Autopilot/build/px4_sitl_default/external/Install/lib")
+string(FIND "${before_search}" "[${old_path}]" position)
+if(NOT tags EQUAL 1 OR position LESS 0 OR NOT before_search MATCHES "^\\(RUNPATH\\)")
+  message(FATAL_ERROR "PX4 no longer matches the reviewed runtime search path")
+endif()
+file(RPATH_REMOVE FILE "${PX4_EXECUTABLE}")
+inspect_loader(after)
+if(after_search OR NOT "${after_needed}" STREQUAL "${before_needed}")
+  message(FATAL_ERROR "PX4 runtime path cleanup failed or dependencies changed")
+endif()
+

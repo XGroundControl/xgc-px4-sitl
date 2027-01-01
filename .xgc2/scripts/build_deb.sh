@@ -21,6 +21,7 @@ if [[ -z "$version" || "$PACKAGE_VERSION" != "$version" || "$version" != "$(requ
   echo "package version differs from the runtime manifest or product metadata" >&2
   exit 1
 fi
+PACKAGE_VERSION="$version~focal"
 UPSTREAM_VERSION="${PACKAGE_VERSION%%-*}"
 ROS_DISTRO="$(require_manifest_value ros_distro)"
 RUNTIME_ROS_PACKAGE="$(require_manifest_value runtime_ros_package)"
@@ -238,7 +239,7 @@ write_control \
   "${runtime_root}" \
   "${RUNTIME_DEB_PACKAGE}" \
   "${ARCHITECTURE}" \
-  "libc6, libstdc++6, libgcc-s1 | libgcc1" \
+  "bc, libc6, libstdc++6, libgcc-s1 | libgcc1" \
   "PX4 v${PX4_LINE} SITL runtime wrapper for ROS Noetic" \
   "Installs the ${RUNTIME_ROS_PACKAGE} ROS package extracted from PX4-Autopilot ${PX4_TAG}."
 
@@ -263,6 +264,7 @@ if LC_ALL=C grep -rIlE --include='*.sdf' --include='*.sdf.jinja' --include='*.sd
 else
   test "$?" -eq 1
 fi
+python3 -IB "$SCRIPT_DIR/mesh_headers.py" "$gazebo_share"
 (cd "$gazebo_share" && sha256sum --status --strict --check "$REPO_ROOT/manifest/model-files.sha256") || {
   echo "model file checksum mismatch" >&2
   exit 1
@@ -306,6 +308,12 @@ write_control \
   "Installs PX4 Gazebo Classic models, worlds, plugins, and launch entrypoints for PX4-Autopilot ${PX4_TAG}."
 
 assert_no_overlapping_payloads "${RUNTIME_DEB_PACKAGE}" "${runtime_root}" "${GAZEBO_DEB_PACKAGE}" "${gazebo_root}"
+
+python3 -IB "$SCRIPT_DIR/focal_loader.py" "$runtime_root$ROS_PREFIX" "$ARCHITECTURE"
+python3 -IB "$SCRIPT_DIR/focal_loader.py" "$gazebo_root$ROS_PREFIX" "$ARCHITECTURE"
+for model in iris standard_vtol; do
+  python3 -IB "$SCRIPT_DIR/model_scope.py" --suite focal --prefix "$gazebo_root$ROS_PREFIX" --model "$model"
+done
 
 build_deb "${gazebo_root}" "${GAZEBO_DEB_PACKAGE}" "${ARCHITECTURE}"
 build_deb "${runtime_root}" "${RUNTIME_DEB_PACKAGE}" "${ARCHITECTURE}"

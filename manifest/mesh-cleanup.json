@@ -1,0 +1,16 @@
+[
+  {
+    "after": "380be302b00f2d0637e804cab8eff47245335fa264b18d30a2e1a214210d4f0f",
+    "before": "cba4bf854c8b9e561e8d55da63ab12a59a1c7f2e7961ea6a33f746dcaa58412b",
+    "body": "f1e7d065d7ed0ccaee2a588ec93d8346ca7adeab4d1bc41515d8d34646629a3a",
+    "bytes": 7484,
+    "path": "models/depth_camera/meshes/hokuyo_convex.stl"
+  },
+  {
+    "after": "380be302b00f2d0637e804cab8eff47245335fa264b18d30a2e1a214210d4f0f",
+    "before": "cba4bf854c8b9e561e8d55da63ab12a59a1c7f2e7961ea6a33f746dcaa58412b",
+    "body": "f1e7d065d7ed0ccaee2a588ec93d8346ca7adeab4d1bc41515d8d34646629a3a",
+    "bytes": 7484,
+    "path": "models/stereo_camera/meshes/hokuyo_convex.stl"
+  }
+]

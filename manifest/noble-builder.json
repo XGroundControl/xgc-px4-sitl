@@ -1,0 +1,4 @@
+{
+  "architecture": "amd64",
+  "image": "ghcr.io/xgroundcontrol/xgc-images/xgc-build-noble-simulation:1.0.1@sha256:39281fb971265ed393bb0ce88c438fbcaacdd62c6dea6a7bda76dfbdd0443e82"
+}

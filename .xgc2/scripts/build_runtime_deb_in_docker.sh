@@ -10,38 +10,27 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 DOCKER_IMAGE="$(require_manifest_value docker_image)"
 WORK_DIR="${PX4_DOCKER_WORK_DIR:-${REPO_ROOT}/.work/docker}"
 OUTPUT_DIR="${PX4_DOCKER_OUTPUT_DIR:-${REPO_ROOT}/debs}"
-PULL_IMAGE=true
-INSTALL_CHECK=true
-
+DISTRIBUTION=focal
+ARCHITECTURE="$(dpkg --print-architecture)"
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --image)
-      DOCKER_IMAGE="$2"
-      shift 2
-      ;;
-    --work-dir)
-      WORK_DIR="$2"
-      shift 2
-      ;;
-    --output-dir)
-      OUTPUT_DIR="$2"
-      shift 2
-      ;;
-    --no-pull)
-      PULL_IMAGE=false
-      shift
-      ;;
-    --skip-install-check)
-      INSTALL_CHECK=false
-      shift
-      ;;
-    *)
-      echo "unknown argument: $1" >&2
-      exit 1
-      ;;
+    --distribution) DISTRIBUTION="$2"; shift 2 ;;
+    --architecture) ARCHITECTURE="$2"; shift 2 ;;
+    --work-dir) WORK_DIR="$2"; shift 2 ;;
+    --output-dir) OUTPUT_DIR="$2"; shift 2 ;;
+    *) echo "Unexpected argument: $1" >&2; exit 2 ;;
   esac
 done
-
+case "$DISTRIBUTION:$ARCHITECTURE" in
+  focal:amd64|focal:arm64|noble:amd64) ;;
+  *) echo "Unsupported native target" >&2; exit 2 ;;
+esac
+[[ "$(dpkg --print-architecture)" == "$ARCHITECTURE" ]] || { echo "Wrong runner architecture" >&2; exit 2; }
+[[ -z "${PX4_RUNTIME_MANIFEST:-}" ]] || { echo "Use the checked-in manifest" >&2; exit 2; }
+case "${XGC2_APT_OVERLAY_URL:-}" in
+  ""|https://apt.xgroundcontrol.com|https://apt.xgroundcontrol.com/) ;;
+  *) echo "Expected the signed public APT repository" >&2; exit 2 ;;
+esac
 require_sitl_notices "${REPO_ROOT}" "$(require_manifest_value px4_commit)" "$(require_manifest_value gazebo_commit)"
 mkdir -p "${WORK_DIR}" "${OUTPUT_DIR}"
 [[ ! -L "$WORK_DIR" && ! -L "$OUTPUT_DIR" ]] || { echo "Use real build directories" >&2; exit 1; }
@@ -50,14 +39,16 @@ existing_deb="$(find "$OUTPUT_DIR" -name "*.deb" -print -quit)"
 [[ -z "$existing_work" ]] || { echo "Use an empty build directory" >&2; exit 1; }
 [[ -z "$existing_deb" ]] || { echo "Remove existing packages from the output directory" >&2; exit 1; }
 
-if [[ "${PULL_IMAGE}" == "true" ]]; then
-  docker pull "${DOCKER_IMAGE}"
+WORK_DIR="$(realpath -- "$WORK_DIR")"
+OUTPUT_DIR="$(realpath -- "$OUTPUT_DIR")"
+if [[ "$DISTRIBUTION" == noble ]]; then
+  exec "$SCRIPT_DIR/install_published_inputs.sh" "$WORK_DIR" "$OUTPUT_DIR"
 fi
 
-docker run --rm \
-  -e XGC2_APT_OVERLAY_URL="${XGC2_APT_OVERLAY_URL:-}" \
+docker pull "$DOCKER_IMAGE"
+docker run --rm --pull=never \
+  -e ARCHITECTURE="$ARCHITECTURE" \
   -e DEBIAN_FRONTEND=noninteractive \
-  -e INSTALL_CHECK="${INSTALL_CHECK}" \
   -v "${REPO_ROOT}:/workspace/px4_sitl:ro" \
   -v "${WORK_DIR}:/workspace/work" \
   -v "${OUTPUT_DIR}:/workspace/out" \
@@ -65,6 +56,8 @@ docker run --rm \
   bash -lc '
     set -euo pipefail
 
+    . /etc/os-release
+    [[ "$VERSION_CODENAME" == focal && "$(dpkg --print-architecture)" == "$ARCHITECTURE" ]]
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
     apt-get install -y --no-install-recommends \
@@ -151,12 +144,12 @@ if kconfiglib.VERSION != (14, 1, 0) or not kconfiglib.__file__.startswith(sys.ar
       --gazebo-dir /workspace/work/gazebo-stage \
       --output-dir /workspace/out
 
-    if [[ "${INSTALL_CHECK}" == "true" ]]; then
+    (
       source .xgc2/scripts/lib/manifest.sh
       source .xgc2/scripts/lib/copyright.sh
       GAZEBO_DEB_PACKAGE="$(require_manifest_value package_name)"
       RUNTIME_DEB_PACKAGE="${GAZEBO_DEB_PACKAGE/-xgc-gazebo-sim-px4-/-xgc-px4-sitl-}"
-      version="$(require_manifest_value debian_version)"
+      version="$(require_manifest_value debian_version)~focal"
       arch="$(dpkg --print-architecture)"
       runtime="/workspace/out/${RUNTIME_DEB_PACKAGE}_${version}_${arch}.deb"
       gazebo="/workspace/out/${GAZEBO_DEB_PACKAGE}_${version}_${arch}.deb"
@@ -178,7 +171,10 @@ if kconfiglib.VERSION != (14, 1, 0) or not kconfiglib.__file__.startswith(sys.ar
       test "$(rospack find "${RUNTIME_ROS_PACKAGE}")" = "/opt/ros/noetic/share/${RUNTIME_ROS_PACKAGE}"
       test "$(rospack find "${GAZEBO_ROS_PACKAGE}")" = "/opt/ros/noetic/share/${GAZEBO_ROS_PACKAGE}"
       roslaunch --files "${GAZEBO_ROS_PACKAGE}" iris.launch >/tmp/px4-sitl-runtime-launch-files.txt
-    fi
+      for model in iris standard_vtol; do
+        python3 -IB .xgc2/scripts/model_scope.py --prefix /opt/ros/noetic --suite focal --model "$model"
+      done
+    )
   '
 
 echo "Debian package output:"

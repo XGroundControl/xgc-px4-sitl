@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: LicenseRef-XGC-NonCommercial-1.0
+cmake_minimum_required(VERSION 3.16)
+if(NOT IS_ABSOLUTE "${INPUT}" OR IS_SYMLINK "${INPUT}" OR NOT EXISTS "${INPUT}")
+  message(FATAL_ERROR "A regular staged file is required")
+endif()
+if(MODE STREQUAL "runtime")
+  file(RPATH_REMOVE FILE "${INPUT}")
+elseif(MODE STREQUAL "plugin" AND NOT NEW_PATH STREQUAL "")
+  file(RPATH_CHANGE FILE "${INPUT}" OLD_RPATH "${OLD_PATH}" NEW_RPATH "${NEW_PATH}")
+else()
+  message(FATAL_ERROR "Unsupported deployment target")
+endif()

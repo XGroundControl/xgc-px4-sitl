@@ -1,0 +1,288 @@
+{
+  "focal": {
+    "external": [
+      "libRayPlugin.so",
+      "libgazebo_ros_bumper.so",
+      "libgazebo_ros_camera.so",
+      "libgazebo_ros_laser.so",
+      "libgazebo_ros_multicamera.so",
+      "libgazebo_ros_openni_kinect.so"
+    ],
+    "missing": {
+      "3DR_gps_mag": [],
+      "Box": [],
+      "BoxesLargeOnPallet": [],
+      "BoxesLargeOnPallet_2": [],
+      "BoxesLargeOnPallet_3": [],
+      "advanced_plane": [],
+      "airspeed": [],
+      "aruco_cam": [],
+      "asphalt_plane": [],
+      "believer": [],
+      "big_box": [],
+      "big_box2": [],
+      "big_box3": [],
+      "big_box4": [],
+      "boat": [],
+      "bumper_sensor": [],
+      "c920": [],
+      "cloudship": [],
+      "delta_wing": [
+        "model://zephyr_delta_wing"
+      ],
+      "depth_camera": [],
+      "europallet": [],
+      "flow_cam": [],
+      "foggy_lidar": [],
+      "fpv_cam": [],
+      "geotagged_cam": [],
+      "glider": [],
+      "gps": [],
+      "ground_plane": [],
+      "iris": [],
+      "iris_depth_camera": [],
+      "iris_downward_depth_camera": [],
+      "iris_dual_gps": [],
+      "iris_foggy_lidar": [],
+      "iris_fpv_cam": [],
+      "iris_hitl": [],
+      "iris_irlock": [],
+      "iris_obs_avoid": [],
+      "iris_opt_flow": [],
+      "iris_opt_flow_mockup": [],
+      "iris_rplidar": [],
+      "iris_rtps": [],
+      "iris_stereo_camera": [],
+      "iris_triple_depth_camera": [],
+      "iris_vision": [],
+      "irlock": [],
+      "land_pad": [],
+      "lidar": [],
+      "mb1240-xl-ez4": [],
+      "ocean": [],
+      "omnicopter": [],
+      "pallet_full": [],
+      "parachute_package": [],
+      "parachute_small": [],
+      "pixhawk": [],
+      "plane": [],
+      "plane_cam": [],
+      "plane_catapult": [],
+      "plane_lidar": [],
+      "polaris_ranger_ev": [],
+      "px4flow": [],
+      "px4vision": [],
+      "quadtailsitter": [],
+      "r200": [],
+      "ramp": [],
+      "realsense_camera": [
+        "libRealSensePlugin.so"
+      ],
+      "rover": [],
+      "rplidar": [],
+      "sf10a": [],
+      "shelves_high": [],
+      "shelves_high2": [],
+      "shelves_high2_no_collision": [],
+      "small_box": [],
+      "sonar": [],
+      "standard_vtol": [],
+      "standard_vtol_drop": [],
+      "standard_vtol_hitl": [],
+      "stereo_camera": [],
+      "sun": [],
+      "tailsitter": [],
+      "techpod": [],
+      "tiltrotor": [],
+      "typhoon_h480": [],
+      "uneven_ground": [],
+      "uuv_bluerov2_heavy": [],
+      "uuv_hippocampus": [],
+      "vtol_downward_depth_camera": []
+    }
+  },
+  "noble": {
+    "external": [
+      "libLiftDragPlugin.so",
+      "libRayPlugin.so",
+      "libgazebo_ros_bumper.so",
+      "libgazebo_ros_camera.so",
+      "libgazebo_ros_laser.so",
+      "libgazebo_ros_multicamera.so",
+      "libgazebo_ros_openni_kinect.so"
+    ],
+    "missing": {
+      "3DR_gps_mag": [],
+      "Box": [],
+      "BoxesLargeOnPallet": [],
+      "BoxesLargeOnPallet_2": [],
+      "BoxesLargeOnPallet_3": [],
+      "advanced_plane": [
+        "libAdvancedLiftDragPlugin.so",
+        "libForceVisual.so"
+      ],
+      "airspeed": [],
+      "aruco_cam": [
+        "libgazebo_aruco_plugin.so"
+      ],
+      "asphalt_plane": [],
+      "believer": [],
+      "big_box": [],
+      "big_box2": [],
+      "big_box3": [],
+      "big_box4": [],
+      "boat": [
+        "libgazebo_usv_dynamics_plugin.so"
+      ],
+      "bumper_sensor": [],
+      "c920": [],
+      "cloudship": [
+        "libgazebo_airship_dynamics_plugin.so"
+      ],
+      "delta_wing": [
+        "model://zephyr_delta_wing"
+      ],
+      "depth_camera": [],
+      "europallet": [],
+      "flow_cam": [
+        "libgazebo_opticalflow_plugin.so"
+      ],
+      "foggy_lidar": [
+        "libgazebo_lidar_plugin.so"
+      ],
+      "fpv_cam": [
+        "libgazebo_gst_camera_plugin.so"
+      ],
+      "geotagged_cam": [
+        "libgazebo_camera_manager_plugin.so",
+        "libgazebo_gst_camera_plugin.so"
+      ],
+      "glider": [
+        "libForceVisual.so",
+        "libgazebo_catapult_plugin.so"
+      ],
+      "gps": [],
+      "ground_plane": [],
+      "iris": [],
+      "iris_depth_camera": [],
+      "iris_downward_depth_camera": [],
+      "iris_dual_gps": [],
+      "iris_foggy_lidar": [
+        "libgazebo_lidar_plugin.so"
+      ],
+      "iris_fpv_cam": [
+        "libgazebo_gst_camera_plugin.so"
+      ],
+      "iris_hitl": [],
+      "iris_irlock": [
+        "libgazebo_aruco_plugin.so",
+        "libgazebo_irlock_plugin.so",
+        "libgazebo_lidar_plugin.so"
+      ],
+      "iris_obs_avoid": [
+        "libgazebo_lidar_plugin.so"
+      ],
+      "iris_opt_flow": [
+        "libgazebo_lidar_plugin.so",
+        "libgazebo_opticalflow_plugin.so"
+      ],
+      "iris_opt_flow_mockup": [
+        "libgazebo_lidar_plugin.so",
+        "libgazebo_opticalflow_mockup_plugin.so"
+      ],
+      "iris_rplidar": [
+        "libgazebo_lidar_plugin.so",
+        "libgazebo_opticalflow_plugin.so"
+      ],
+      "iris_rtps": [],
+      "iris_stereo_camera": [],
+      "iris_triple_depth_camera": [
+        "libgazebo_lidar_plugin.so"
+      ],
+      "iris_vision": [
+        "libgazebo_vision_plugin.so"
+      ],
+      "irlock": [
+        "libgazebo_irlock_plugin.so"
+      ],
+      "land_pad": [
+        "libgazebo_random_velocity_plugin.so"
+      ],
+      "lidar": [
+        "libgazebo_lidar_plugin.so"
+      ],
+      "mb1240-xl-ez4": [],
+      "ocean": [],
+      "omnicopter": [],
+      "pallet_full": [],
+      "parachute_package": [],
+      "parachute_small": [],
+      "pixhawk": [],
+      "plane": [
+        "libForceVisual.so"
+      ],
+      "plane_cam": [
+        "libForceVisual.so",
+        "libgazebo_camera_manager_plugin.so",
+        "libgazebo_gst_camera_plugin.so"
+      ],
+      "plane_catapult": [
+        "libForceVisual.so",
+        "libgazebo_catapult_plugin.so"
+      ],
+      "plane_lidar": [
+        "libForceVisual.so",
+        "libgazebo_lidar_plugin.so"
+      ],
+      "polaris_ranger_ev": [],
+      "px4flow": [
+        "libgazebo_opticalflow_plugin.so"
+      ],
+      "px4vision": [],
+      "quadtailsitter": [
+        "libAdvancedLiftDragPlugin.so"
+      ],
+      "r200": [],
+      "ramp": [],
+      "realsense_camera": [
+        "libRealSensePlugin.so"
+      ],
+      "rover": [],
+      "rplidar": [],
+      "sf10a": [
+        "libgazebo_lidar_plugin.so"
+      ],
+      "shelves_high": [],
+      "shelves_high2": [],
+      "shelves_high2_no_collision": [],
+      "small_box": [],
+      "sonar": [
+        "libgazebo_sonar_plugin.so"
+      ],
+      "standard_vtol": [],
+      "standard_vtol_drop": [
+        "libgazebo_drop_plugin.so"
+      ],
+      "standard_vtol_hitl": [],
+      "stereo_camera": [],
+      "sun": [],
+      "tailsitter": [],
+      "techpod": [],
+      "tiltrotor": [],
+      "typhoon_h480": [
+        "libgazebo_camera_manager_plugin.so",
+        "libgazebo_gimbal_controller_plugin.so",
+        "libgazebo_gst_camera_plugin.so",
+        "libgazebo_sonar_plugin.so"
+      ],
+      "uneven_ground": [],
+      "uuv_bluerov2_heavy": [
+        "libgazebo_uuv_plugin.so"
+      ],
+      "uuv_hippocampus": [
+        "libgazebo_uuv_plugin.so"
+      ],
+      "vtol_downward_depth_camera": []
+    }
+  }
+}

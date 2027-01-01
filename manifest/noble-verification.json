@@ -1,0 +1,8 @@
+{
+  "package": "ros-noetic-xgc-gazebo-ros-pkgs",
+  "version": "2.9.3-3~noble",
+  "suite": "noble",
+  "architecture": "amd64",
+  "sha256": "175b8ffde2e45d9676ca29b1583575696c3885562cbc61c1c2acddc40d069802",
+  "size": 2059948
+}

@@ -20,10 +20,13 @@ def field(text, key):
 version = field(metadata, "version")
 assert version == field(runtime, "debian_version")
 assert version.startswith(field(runtime, "px4_tag")[1:] + "-")
-assert "    focal: " + version + "\n" in metadata
+for suite in ("focal", "noble"):
+    assert "    " + suite + ": " + version + "~" + suite + "\n" in metadata
+assert "  distribution: focal,noble\n  distribution_architectures:\n    noble: [amd64]\n" in metadata
 assert "  repository: XGroundControl/xgc-px4-sitl\n" in metadata
 pkg = field(runtime, "package_name").replace("-gazebo-sim-px4-", "-px4-sitl-")
-assert "  - " + pkg + " (= " + version + ")\n" in metadata
+assert "  install:\n  - " + pkg + "\n  - " + field(runtime, "package_name") + "\n" in metadata
+assert "  packages:\n  - " + pkg + "\n  - " + field(runtime, "package_name") + "\n" in metadata
 assert ET.parse("package.xml").findtext("license") == "BSD-3-Clause"
 assert re.fullmatch(r"[^ ]+@sha256:[0-9a-f]{64}", field(runtime, "docker_image"))
 entries = Path("manifest/model-files.sha256").read_text().splitlines()

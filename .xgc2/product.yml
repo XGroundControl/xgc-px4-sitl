@@ -1,6 +1,9 @@
 apt:
   depends:
-  - ros-noetic-xgc-px4-sitl-1-14 (= 1.14.4-26)
+  - ros-noetic-xgc-px4-sitl-1-14
+  - xgc-ros-noetic (>= 1.0.1-3~noble)
+  - ros-noetic-xgc-gazebo-ros-pkgs
+  - bc
   - gazebo11
   - libopencv-calib3d4.2
   - libopencv-core4.2
@@ -9,8 +12,11 @@ apt:
   - libopencv-video4.2
   - ros-noetic-gazebo-ros
   - ros-noetic-mavros
-  distribution: focal
+  distribution: focal,noble
+  distribution_architectures:
+    noble: [amd64]
   install:
+  - ros-noetic-xgc-px4-sitl-1-14
   - ros-noetic-xgc-gazebo-sim-px4-1-14
   packages:
   - ros-noetic-xgc-px4-sitl-1-14
@@ -26,7 +32,11 @@ ownership:
   - /opt/ros/noetic/lib/gazebo_sim_px4_1_14
 release:
   apt_versions:
-    focal: 1.14.4-26
+    focal: 1.14.4-29~focal
+    noble: 1.14.4-29~noble
+  dependency_policy:
+    xgc-ros-noetic: rebuild
+    xgc-ros-noetic-gazebo-ros-pkgs: verify
   ref: v1.14-noetic
   repository: XGroundControl/xgc-px4-sitl
   workflow: release.yml
@@ -40,13 +50,13 @@ summary: PX4 v1.14 SITL runtime and Gazebo Classic assets for ROS Noetic.
 usage:
   install: 'sudo apt update
 
-    sudo apt install ros-noetic-xgc-gazebo-sim-px4-1-14
+    sudo apt install ros-noetic-xgc-px4-sitl-1-14 ros-noetic-xgc-gazebo-sim-px4-1-14
 
     '
-  notes: 'Runtime entry scripts are installed from package scripts; packaging scripts stay under .xgc2/scripts.
+  notes: 'Ubuntu 20.04 supports amd64 and arm64. Ubuntu 24.04 supports amd64 with Iris and Standard VTOL. See README for model requirements.
 
     '
-  smoke_test: 'roslaunch --files gazebo_sim_px4_1_14 iris.launch
+  smoke_test: 'rospack find gazebo_sim_px4_1_14
 
     '
-version: 1.14.4-26
+version: 1.14.4-29
